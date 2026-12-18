@@ -1,61 +1,61 @@
 # osamafayyaz.dev
 
-Personal portfolio of Osama Fayyaz, Senior AI & Full-Stack Engineer, live at [osamafayyaz.dev](https://osamafayyaz.dev). A static [Astro](https://astro.build) site on Cloudflare Workers (free plan), with a small Worker endpoint for the contact form.
+Personal portfolio of Osama Fayyaz, Senior AI & Full-Stack Engineer, live at **[osamafayyaz.dev](https://osamafayyaz.dev)**.
 
-## Run it locally
+A static [Astro](https://astro.build) site served by a Cloudflare Worker on the free plan. The only server-side code is a small endpoint for the contact form.
 
-```bash
-npm install
-npm run dev        # http://localhost:4321
-npm run build      # writes the static site to dist/
-npm run preview    # serves dist/ locally
-```
+## How it's built
 
-Requires Node 22 or newer.
-
-## Where to edit things
-
-| What | File |
+| Part | What it does |
 | --- | --- |
-| Name, title, intro, email, social links, availability | `src/data/site.ts` |
-| Your photo | add `public/osama.jpg` (portrait, about 800×1000) and set `photo: "/osama.jpg"` in `src/data/site.ts` |
-| Contact form | `worker/index.js` handles `POST /api/contact`; settings in `wrangler.jsonc` |
-| Light/dark colors | the two token blocks at the top of `src/styles/global.css` (light is the default) |
-| Projects (Qualifly and future ones) | `projects` in `src/data/site.ts` |
-| Experience (drawn as a commit graph) and tool tiles | `experience` and `stack` in `src/data/site.ts`; tile logos use [Simple Icons](https://simpleicons.org) slugs |
-| Resume | replace `public/Osama-Fayyaz-Resume.pdf` (keep the name) |
-| Blog posts | markdown files in `src/content/writing/`; set `draft: false` to publish |
-| Interview Notes page | `src/pages/notes/index.astro` |
-| Social preview image | `public/og.png` (1200×630) |
+| Astro (`src/`) | Builds every page to static HTML in `dist/`, with light and dark themes, a sitemap and `/llms.txt` |
+| Cloudflare Worker (`worker/`) | Serves `dist/` as static assets and handles `POST /api/contact` |
+| Cloudflare Turnstile | Invisible spam check on the contact form, verified on the server |
+| Cloudflare Email Routing | Delivers contact messages to a verified inbox |
+| Cloudflare Workers Builds | Builds and deploys on every push to `main` |
 
+## Hosting and deployment
 
-## Deploy to Cloudflare (free)
-
-1. Push this folder to a public GitHub repo, e.g. `osamafayyaz78/portfolio`.
-2. In the Cloudflare dashboard: **Workers & Pages → Create → Import a repository**, pick the repo.
-3. Build command: `npm run build`. Deploy command: `npx wrangler deploy` (reads `wrangler.jsonc`, which serves `dist/` as static assets).
-4. Every push to `main` now redeploys; pull requests get preview URLs.
-
-## Connect the custom domain
-
-1. Buy the domain. Cloudflare Registrar sells at cost with no markup, and the DNS is then already in the same account. Any registrar works; point its nameservers to Cloudflare.
-2. In the Worker: **Settings → Domains & Routes → Add → Custom domain**, enter `osamafayyaz.dev`, then add `www` as well. HTTPS certificates are issued automatically.
-3. Update `site` in `astro.config.mjs`, `url` in `src/data/site.ts` and the sitemap line in `public/robots.txt` to the real domain.
-
-Cloudflare's UI changes often; if a menu name differs, check the current Workers custom-domain docs.
+- **Domain:** `osamafayyaz.dev` (registered at Spaceship, DNS on Cloudflare). `www.osamafayyaz.dev` serves the same site.
+- **Deploys:** every push to `main` runs `npm run build` then `npx wrangler deploy`. Other branches get preview URLs.
+- **Config:** `wrangler.jsonc` defines the Worker, its static assets, the email binding, the rate limiter and non-secret variables.
+- **Secret:** `TURNSTILE_SECRET` is stored as an encrypted secret under the Worker's **Settings → Runtime variables and secrets**. It is never committed. Plain variables set in the dashboard are reset on each deploy, so it must stay a **Secret**.
 
 ## Contact form
 
-The form posts to `/api/contact`, handled by the Worker in `worker/index.js`. Each message:
+The form posts to `/api/contact`, handled by `worker/index.js`. Each message:
 
 1. must come from the site's own pages (Origin check),
 2. is limited to 3 per visitor per minute (Workers rate limiting),
-3. is validated (`worker/contact.js`, tested with `npm test`), with a hidden honeypot field for bots,
+3. is validated (`worker/contact.js`), with a hidden honeypot field for bots,
 4. must pass Cloudflare Turnstile, checked on the server,
-5. is emailed as plain text to `CONTACT_TO` through Cloudflare Email Routing, with Reply-To set to the visitor.
+5. is emailed as plain text to `CONTACT_TO` through Email Routing, with Reply-To set to the visitor.
 
-Setup it relies on:
+The browser built into automation tools can't pass Turnstile, so test the form from a normal browser.
 
-- Email Routing enabled on osamafayyaz.dev, with `CONTACT_TO` verified under Destination addresses.
-- `TURNSTILE_SECRET` set as a secret in the Worker's Settings, Variables and Secrets. Never commit it.
-- The public Turnstile site key in `src/data/site.ts`.
+## Updating content
+
+| What | Where |
+| --- | --- |
+| Name, title, intro, email, links, availability | `src/data/site.ts` |
+| Photo | `public/osama.jpg` |
+| Projects | `projects` in `src/data/site.ts` |
+| Experience (commit graph) and tool tiles | `experience` and `stack` in `src/data/site.ts`; logos use [Simple Icons](https://simpleicons.org) slugs |
+| Resume | replace `public/Osama-Fayyaz-Resume.pdf`, keeping the file name |
+| Blog posts | markdown in `src/content/writing/`; set `draft: false` to publish |
+| Interview Notes page | `src/pages/notes/index.astro` |
+| Colors and fonts | token blocks at the top of `src/styles/global.css` |
+| Social preview image | `public/og.png` (1200×630) |
+
+Push to `main` and the change is live within about a minute.
+
+## Run it locally
+
+Requires Node 22 or newer.
+
+```bash
+npm install
+npm run dev        # site at http://localhost:4321 (no contact endpoint)
+npm test           # unit tests for the contact form checks
+npm run cf:dev     # build, then run the full Worker locally with wrangler
+```
