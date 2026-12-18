@@ -19,7 +19,7 @@ Requires Node 22 or newer.
 | --- | --- |
 | Name, title, intro, email, social links, availability | `src/data/site.ts` |
 | Your photo | add `public/osama.jpg` (portrait, about 800×1000) and set `photo: "/osama.jpg"` in `src/data/site.ts` |
-| Contact form delivery | set `formEndpoint` in `src/data/site.ts` to a free form service URL (Web3Forms, Formspree). Left empty, the form opens the visitor's email app with the message filled in |
+| Contact form | `worker/index.js` handles `POST /api/contact`; settings in `wrangler.jsonc` |
 | Light/dark colors | the two token blocks at the top of `src/styles/global.css` (light is the default) |
 | Projects (Qualifly and future ones) | `projects` in `src/data/site.ts` |
 | Experience (drawn as a commit graph) and tool tiles | `experience` and `stack` in `src/data/site.ts`; tile logos use [Simple Icons](https://simpleicons.org) slugs |
@@ -43,3 +43,19 @@ Requires Node 22 or newer.
 3. Update `site` in `astro.config.mjs`, `url` in `src/data/site.ts` and the sitemap line in `public/robots.txt` to the real domain.
 
 Cloudflare's UI changes often; if a menu name differs, check the current Workers custom-domain docs.
+
+## Contact form
+
+The form posts to `/api/contact`, handled by the Worker in `worker/index.js`. Each message:
+
+1. must come from the site's own pages (Origin check),
+2. is limited to 3 per visitor per minute (Workers rate limiting),
+3. is validated (`worker/contact.js`, tested with `npm test`), with a hidden honeypot field for bots,
+4. must pass Cloudflare Turnstile, checked on the server,
+5. is emailed as plain text to `CONTACT_TO` through Cloudflare Email Routing, with Reply-To set to the visitor.
+
+Setup it relies on:
+
+- Email Routing enabled on osamafayyaz.dev, with `CONTACT_TO` verified under Destination addresses.
+- `TURNSTILE_SECRET` set as a secret in the Worker's Settings, Variables and Secrets. Never commit it.
+- The public Turnstile site key in `src/data/site.ts`.

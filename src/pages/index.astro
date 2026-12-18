@@ -191,6 +191,9 @@ const [qualifly] = projects;
       </div>
 
       <form class="contact-form" data-endpoint={site.formEndpoint} data-email={site.email} novalidate>
+        <div class="hp" aria-hidden="true">
+          <label>Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+        </div>
         <div class="row">
           <label>Your name<input name="name" autocomplete="name" required /></label>
           <label>Your email<input name="email" type="email" autocomplete="email" required /></label>
@@ -203,6 +206,7 @@ const [qualifly] = projects;
           </select>
         </label>
         <label>Message<textarea name="message" rows="5" required placeholder="A few lines about the role or the project"></textarea></label>
+        <div class="turnstile" data-sitekey={site.turnstileSiteKey}></div>
         <button class="btn btn-primary" type="submit"><Icon name="send" />Send message</button>
         <p class="form-note" role="status" aria-live="polite"></p>
       </form>
@@ -225,38 +229,70 @@ const [qualifly] = projects;
   }
 
   const form = document.querySelector<HTMLFormElement>(".contact-form");
+  const box = form?.querySelector<HTMLElement>(".turnstile");
+  let widgetId: string | undefined;
+
+  type TurnstileApi = {
+    render: (el: HTMLElement, opts: Record<string, unknown>) => string;
+    reset: (id?: string) => void;
+  };
+  const w = window as unknown as { turnstile?: TurnstileApi; onTurnstileLoad?: () => void };
+
+  // Load the spam check only when the contact form is near the screen.
+  if (form && box) {
+    w.onTurnstileLoad = () => {
+      widgetId = w.turnstile?.render(box, {
+        sitekey: box.dataset.sitekey,
+        action: "contact",
+        theme: document.documentElement.dataset.theme === "dark" ? "dark" : "light",
+        size: "flexible",
+      });
+    };
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      const s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad";
+      s.async = true;
+      document.head.append(s);
+    }, { rootMargin: "400px" });
+    io.observe(form);
+  }
+
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const note = form.querySelector<HTMLElement>(".form-note")!;
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     const data = new FormData(form);
     const name = String(data.get("name") ?? "").trim();
     const email = String(data.get("email") ?? "").trim();
     const message = String(data.get("message") ?? "").trim();
-    if (!name || !email.includes("@") || !message) {
-      note.textContent = "Add your name, a valid email and a message, then send again.";
-      note.dataset.state = "error";
+    const show = (text: string, state: "ok" | "error" | "busy") => {
+      note.textContent = text;
+      note.dataset.state = state;
+    };
+    if (!name || !email.includes("@") || message.length < 10) {
+      show("Add your name, a valid email and a message of at least 10 characters.", "error");
       return;
     }
-    const endpoint = form.dataset.endpoint;
-    if (!endpoint) {
-      // No form service configured: open the visitor's email app with the message filled in.
-      const subject = `${data.get("topic")}: from ${name}`;
-      const body = `${message}\n\n${name}\n${email}`;
-      window.location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      note.textContent = "Your email app should open with the message ready to send.";
-      note.dataset.state = "ok";
+    if (!data.get("cf-turnstile-response")) {
+      show("Wait a moment for the spam check below to finish, then send again.", "error");
       return;
     }
-    note.textContent = "Sending…";
+    show("Sending…", "busy");
+    button.disabled = true;
     try {
-      const res = await fetch(endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } });
-      if (!res.ok) throw new Error(String(res.status));
+      const res = await fetch(form.dataset.endpoint!, { method: "POST", body: data, headers: { Accept: "application/json" } });
+      const out = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || !out.ok) throw new Error(out.error ?? "");
       form.reset();
-      note.textContent = "Message sent. I'll reply within two working days.";
-      note.dataset.state = "ok";
-    } catch {
-      note.textContent = `The message didn't send. Email me directly at ${form.dataset.email}.`;
-      note.dataset.state = "error";
+      show("Message sent. I'll reply within two working days.", "ok");
+    } catch (err) {
+      const msg = err instanceof Error && err.message ? err.message : `The message didn't send. Email me directly at ${form.dataset.email}.`;
+      show(msg, "error");
+    } finally {
+      button.disabled = false;
+      w.turnstile?.reset(widgetId);
     }
   });
 </script>
@@ -798,6 +834,23 @@ const [qualifly] = projects;
   }
   .contact-form .btn {
     justify-self: start;
+  }
+  .hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .contact-form {
+    position: relative;
+  }
+  .turnstile {
+    min-height: 65px;
+  }
+  .contact-form button[disabled] {
+    opacity: 0.6;
+    cursor: progress;
   }
   .form-note {
     font-size: 0.92rem;

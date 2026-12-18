@@ -1,10 +1,35 @@
-// Cloudflare Workers config: serves the static build in dist/ with no server code.
-// Free plan: static asset requests are free and unmetered.
+// Cloudflare Worker config.
+// Static pages come from dist/ (Astro build). Only /api/* runs Worker code.
 {
   "name": "osama-portfolio",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    "CONTACT_TO": "osamafayyaz78@gmail.com",
+    "CONTACT_FROM": "contact@osamafayyaz.dev",
+    "ALLOWED_HOSTS": "osamafayyaz.dev,www.osamafayyaz.dev,osama-portfolio.qualifly.workers.dev"
+  },
+  // Email Routing must be on for osamafayyaz.dev, and CONTACT_TO verified there.
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_destination_addresses": ["osamafayyaz78@gmail.com"]
+    }
+  ],
+  // 3 messages per visitor IP per minute.
+  "ratelimits": [
+    {
+      "name": "CONTACT_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 3, "period": 60 }
+    }
+  ],
+  "observability": { "enabled": true }
+  // Secret (set in the dashboard, never in this file): TURNSTILE_SECRET
 }

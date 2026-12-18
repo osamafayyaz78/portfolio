@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test": "node --test worker/contact.test.js",
+    "cf:dev": "astro build && wrangler dev"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
@@ -15,5 +17,11 @@
     "@fontsource-variable/jetbrains-mono": "5.3.1",
     "astro": "7.5.2",
     "simple-icons": "16.41.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.0"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

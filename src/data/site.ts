@@ -14,8 +14,10 @@ export const site = {
   url: "https://osamafayyaz.dev",
   resume: "/Osama-Fayyaz-Resume.pdf",
   email: "osamafayyaz78@gmail.com",
-  // Optional: a form service endpoint (e.g. Web3Forms or Formspree). Empty = the form opens the visitor's email app.
-  formEndpoint: "",
+  // The contact form posts here (handled by worker/index.js).
+  formEndpoint: "/api/contact",
+  // Cloudflare Turnstile site key (public by design). The secret lives only in the Worker's settings.
+  turnstileSiteKey: "0x4AAAAAAG2Kv-Ub2jYzSe4t",
   links: {
     github: "https://github.com/osamafayyaz78",
     linkedin: "https://www.linkedin.com/in/osamafayyaz/",
