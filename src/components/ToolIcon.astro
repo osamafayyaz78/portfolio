@@ -1,0 +1,45 @@
+---
+// Brand logo from Simple Icons, in the brand's own color, with a monogram fallback.
+import * as icons from "simple-icons";
+
+interface Props {
+  slug: string;
+  name: string;
+}
+const { slug, name } = Astro.props;
+const key = slug ? `si${slug.charAt(0).toUpperCase()}${slug.slice(1)}` : "";
+const icon = key ? (icons as Record<string, { path: string; hex: string } | undefined>)[key] : undefined;
+// Very dark brand colors would vanish in dark mode; those use the text color instead.
+const hex = icon?.hex ?? "";
+const lum = hex ? (parseInt(hex.slice(0, 2), 16) * 299 + parseInt(hex.slice(2, 4), 16) * 587 + parseInt(hex.slice(4, 6), 16) * 114) / 1000 : 0;
+const color = icon && lum > 60 ? `#${hex}` : "currentColor";
+const letters = name
+  .split(/\s+/)
+  .map((w) => w[0])
+  .join("")
+  .slice(0, 3);
+---
+
+{
+  icon ? (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill={color}>
+      <path d={icon.path} />
+    </svg>
+  ) : (
+    <span class="mono" aria-hidden="true">{letters}</span>
+  )
+}
+
+<style>
+  .mono {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font: 700 0.58rem/1 var(--font-sans);
+    letter-spacing: 0.02em;
+  }
+</style>

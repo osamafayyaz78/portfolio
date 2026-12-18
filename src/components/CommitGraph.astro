@@ -1,0 +1,205 @@
+---
+// Experience drawn as a git history: jobs on main, side projects on a branch that merges back.
+import { experience } from "../data/site";
+
+const hash = (s: string) => {
+  let h = 2166136261;
+  for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return (h >>> 0).toString(16).padStart(8, "0").slice(0, 7);
+};
+---
+
+<ol class="graph">
+  {experience.map((c) => (
+    <li class:list={["commit", `lane-${c.lane}`, c.kind && `is-${c.kind}`]}>
+      <div class="lanes" aria-hidden="true">
+        <span class="rail rail-main"></span>
+        {c.lane === "side" && (
+          <>
+            <svg class="curve curve-top" viewBox="0 0 40 32" preserveAspectRatio="none"><path d="M13 0 C13 18, 33 14, 33 32" /></svg>
+            <span class="rail rail-side"></span>
+            <svg class="curve curve-bottom" viewBox="0 0 40 32" preserveAspectRatio="none"><path d="M33 0 C33 18, 13 14, 13 32" /></svg>
+          </>
+        )}
+        <span class="node"></span>
+      </div>
+      <div class="body">
+        <p class="meta">
+          {c.kind === "head" ? <span class="ref">HEAD, main</span> : <code>{hash(c.org + c.period)}</code>}
+          {c.lane === "side" && <span class="ref ref-side">side project</span>}
+          <span>{c.period}</span>
+        </p>
+        <h3>{c.title} <span class="org">at {c.org}</span></h3>
+        {c.context && <p class="context">{c.context}</p>}
+        <p class="summary">{c.summary}</p>
+        {c.changes && (
+          <ul class="diff" aria-label="Highlights">
+            {c.changes.map((line) => <li>{line}</li>)}
+          </ul>
+        )}
+        {c.tags && <ul class="tags">{c.tags.map((t) => <li>{t}</li>)}</ul>}
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .graph {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .commit {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 20px;
+  }
+  .lanes {
+    position: relative;
+  }
+  .rail {
+    position: absolute;
+    width: 2px;
+    background: var(--line-2);
+  }
+  .rail-main {
+    left: 12px;
+    top: 0;
+    bottom: 0;
+  }
+  .is-head .rail-main {
+    top: 14px;
+  }
+  .is-start .rail-main {
+    bottom: auto;
+    height: 14px;
+  }
+  .rail-side {
+    left: 32px;
+    top: 32px;
+    bottom: 32px;
+    background: var(--accent);
+  }
+  .curve {
+    position: absolute;
+    left: 0;
+    width: 40px;
+    height: 32px;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    overflow: visible;
+  }
+  .curve-top {
+    top: 0;
+  }
+  .curve-bottom {
+    bottom: 0;
+  }
+  .node {
+    position: absolute;
+    top: 8px;
+    left: 6px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--ink-2);
+  }
+  .lane-side .node {
+    left: 26px;
+    top: 44px;
+    border-color: var(--accent);
+  }
+  .is-head .node {
+    left: 3px;
+    top: 5px;
+    width: 20px;
+    height: 20px;
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 6px var(--accent-soft);
+  }
+  .body {
+    padding-bottom: 44px;
+    display: grid;
+    gap: 8px;
+    max-width: 720px;
+  }
+  .lane-side .body {
+    padding-top: 36px;
+    padding-bottom: 60px;
+  }
+  .is-start .body {
+    padding-bottom: 0;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--ink-3);
+  }
+  .meta code {
+    font: inherit;
+    color: var(--ink-2);
+  }
+  .ref {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+  .ref-side {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  h3 {
+    font-size: 1.35rem;
+  }
+  .org {
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+  .context {
+    font-size: 0.92rem;
+    color: var(--ink-3);
+    margin-top: -4px;
+  }
+  .summary {
+    color: var(--ink-2);
+  }
+  .diff {
+    list-style: none;
+    margin: 4px 0 6px;
+    padding: 10px 0;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 0.93rem;
+    line-height: 1.5;
+  }
+  .diff li {
+    position: relative;
+    padding: 5px 16px 5px 38px;
+    color: var(--ink);
+  }
+  .diff li::before {
+    content: "+";
+    position: absolute;
+    left: 16px;
+    top: 5px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--ok);
+  }
+  @media (max-width: 600px) {
+    .commit {
+      grid-template-columns: 48px 1fr;
+      gap: 12px;
+    }
+  }
+</style>

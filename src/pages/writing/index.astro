@@ -1,0 +1,76 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+
+const posts = (await getCollection("writing")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const fmt = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+---
+
+<Base title="Writing" description="Notes on backend systems, Java, and building software with AI agents.">
+  <section class="section container">
+    <div class="section-intro">
+      <p class="kicker">Writing</p>
+      <h1>Notes from the build</h1>
+      <p>Backend systems, Java and Spring Boot, and what I learn shipping software with AI agents. New posts are on the way.</p>
+    </div>
+    <ul class="list">
+      {posts.map((post) => (
+        <li>
+          <p class="meta">{post.data.draft ? "Coming soon" : fmt(post.data.date)}</p>
+          <div>
+            <h2>{post.data.draft ? post.data.title : <a href={`/writing/${post.id}/`}>{post.data.title}</a>}</h2>
+            <p class="desc">{post.data.description}</p>
+            <ul class="tags">{post.data.tags.map((t) => <li>{t}</li>)}</ul>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
+  }
+  .list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  .list > li {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 24px;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .list > li > div {
+    display: grid;
+    gap: 10px;
+  }
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+    padding-top: 4px;
+  }
+  h2 {
+    font-size: 1.4rem;
+  }
+  h2 a {
+    text-decoration: none;
+  }
+  h2 a:hover {
+    color: var(--accent);
+  }
+  .desc {
+    color: var(--ink-2);
+  }
+  @media (max-width: 640px) {
+    .list > li {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+  }
+</style>

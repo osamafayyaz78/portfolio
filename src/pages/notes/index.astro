@@ -1,0 +1,73 @@
+---
+import Base from "../../layouts/Base.astro";
+
+const views = [
+  { name: "Explore", body: "Interactive, step-by-step explainers for the ideas that are easier to see than to read." },
+  { name: "Read", body: "Long-form write-ups: how it works inside, the tradeoffs, and where it breaks." },
+  { name: "Osama's Notes", body: "My own condensed revision notes, the ones I read the night before an interview." },
+];
+const tracks = ["System design, basics to professional", "Java, JVM and Spring Boot internals", "Architecture styles and clean code", "Agentic engineering: specs, evals, guardrails"];
+---
+
+<Base title="Interview Notes" description="System design, Java and agentic engineering notes, published week by week.">
+  <section class="section container">
+    <div class="section-intro">
+      <p class="kicker">Coming soon</p>
+      <h1>Interview Notes</h1>
+      <p>I'm preparing for senior engineering interviews and publishing what I learn, week by week. Each topic will come in three views.</p>
+    </div>
+    <ol class="views">
+      {views.map((v) => (
+        <li class="view">
+          <h2>{v.name}</h2>
+          <p>{v.body}</p>
+        </li>
+      ))}
+    </ol>
+    <h2 class="sub">Tracks</h2>
+    <ul class="tags">{tracks.map((t) => <li>{t}</li>)}</ul>
+  </section>
+</Base>
+
+<style>
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
+  }
+  .views {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 48px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .views li {
+    padding: 24px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+  .views p {
+    color: var(--ink-2);
+  }
+  .views h2 {
+    font-size: 1.3rem;
+  }
+  .num {
+    font-family: var(--font-mono);
+    color: var(--accent);
+    font-size: 0.85rem;
+  }
+  .sub {
+    font-size: 1.3rem;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 800px) {
+    .views {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,864 @@
+---
+import { getCollection } from "astro:content";
+import CommitGraph from "../components/CommitGraph.astro";
+import Icon from "../components/Icon.astro";
+import ToolIcon from "../components/ToolIcon.astro";
+import Base from "../layouts/Base.astro";
+import { domains, principles, projects, site, stack } from "../data/site";
+
+const posts = (await getCollection("writing")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
+const fmt = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const [qualifly] = projects;
+---
+
+<Base>
+  <!-- HERO -->
+  <section class="hero container" aria-labelledby="hero-name">
+    <div class="hero-copy">
+      <p class="status"><span class="live" aria-hidden="true"></span>{site.availability}<span class="sep" aria-hidden="true"></span><Icon name="pin" />{site.location}</p>
+      <h1 id="hero-name">{site.name}</h1>
+      <p class="role">{site.role}<br /><span>{site.roleLine}.</span></p>
+      <p class="intro">{site.intro}</p>
+      <div class="actions">
+        <a class="btn btn-primary" href={site.resume} download><Icon name="download" />Download resume</a>
+        <a class="btn" href="#contact"><Icon name="mail" />Get in touch</a>
+      </div>
+      <ul class="social" aria-label="Find me online">
+        <li><a href={site.links.linkedin} target="_blank" rel="me noopener" aria-label="LinkedIn"><Icon name="linkedin" /></a></li>
+        <li><a href={site.links.github} target="_blank" rel="me noopener" aria-label="GitHub"><Icon name="github" /></a></li>
+        <li><a href={`mailto:${site.email}`} aria-label="Email"><Icon name="mail" /></a></li>
+        {site.links.x && <li><a href={site.links.x} target="_blank" rel="me noopener" aria-label="X"><Icon name="x" /></a></li>}
+      </ul>
+    </div>
+
+    <div class="hero-visual">
+      <div class="portrait">
+        {site.photo ? (
+          <img src={site.photo} alt={`Portrait of ${site.name}`} width="800" height="1000" fetchpriority="high" />
+        ) : (
+          <div class="monogram" role="img" aria-label={`${site.name}, photo coming soon`}><span>{site.initials}</span></div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section id="work" class="section work" aria-labelledby="work-title">
+    <div class="container">
+      <div class="section-intro">
+        <p class="kicker">Selected work</p>
+        <h2 id="work-title">{qualifly.name}. {qualifly.tagline}</h2>
+        <p>{qualifly.summary}</p>
+      </div>
+
+      <article class="project">
+        <div class="project-top">
+          <p class="project-status"><span class="live" aria-hidden="true"></span>{qualifly.status}</p>
+          <div class="project-links">
+            {qualifly.links.map((l, i) => (
+              <a class={i === 0 ? "btn btn-primary" : "btn"} href={l.href} target="_blank" rel="noopener">
+                {i === 0 ? <Icon name="github" /> : <Icon name="external" />}{l.label}
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <figure class="pipeline">
+          <figcaption>How a verdict is made</figcaption>
+          <ol>
+            {qualifly.pipeline.map((step, i) => (
+              <li class:list={[i >= 3 && i <= 5 && "core"]}><span class="step">{step}</span></li>
+            ))}
+          </ol>
+        </figure>
+
+        <ul class="highlights">
+          {qualifly.highlights.map((h) => (
+            <li>
+              <h3>{h.title}</h3>
+              <p>{h.body}</p>
+            </li>
+          ))}
+        </ul>
+
+        <ul class="tags project-stack" aria-label="Tech stack">
+          {qualifly.stack.map((s) => <li>{s}</li>)}
+        </ul>
+      </article>
+
+      <div class="principles">
+        <h3 class="principles-title">How I build with AI agents</h3>
+        <ul>
+          {principles.map((p) => (
+            <li>
+              <h4>{p.title}</h4>
+              <p>{p.body}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience" class="section container" aria-labelledby="exp-title">
+    <div class="exp-layout">
+      <div class="section-intro sticky">
+        <p class="kicker">Experience</p>
+        <h2 id="exp-title">My history, as a commit log</h2>
+        <p>6+ years across fintech, retail and e-commerce. Newest first, with what I shipped in each role.</p>
+        <a class="btn" href={site.resume} download><Icon name="download" />Full resume (PDF)</a>
+      </div>
+      <CommitGraph />
+    </div>
+  </section>
+
+  <!-- STACK -->
+  <section id="stack" class="section stack-section" aria-labelledby="stack-title">
+    <div class="container">
+      <div class="section-intro">
+        <p class="kicker">Stack</p>
+        <h2 id="stack-title">Tools I've shipped with</h2>
+        <p>What I've used in production so far, grouped by layer. I pick tools to fit the problem and pick up new ones quickly.</p>
+      </div>
+      <div class="stack-grid">
+        {stack.map((g) => (
+          <section class="stack-group" aria-label={g.group}>
+            <h3>{g.group}</h3>
+            <p>{g.blurb}</p>
+            <ul class="tiles">
+              {g.tools.map((t) => (
+                <li class="tile"><ToolIcon slug={t.icon} name={t.name} /><span>{t.name}</span></li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <section class="stack-group" aria-label="Domains">
+          <h3>Domains</h3>
+          <p>Problem spaces I've shipped production systems in.</p>
+          <ul class="tags domain-tags">{domains.map((d) => <li>{d}</li>)}</ul>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- WRITING -->
+  <section id="writing" class="section container" aria-labelledby="writing-title">
+    <div class="writing-head">
+      <div class="section-intro">
+        <p class="kicker">Writing</p>
+        <h2 id="writing-title">Notes from the build</h2>
+      </div>
+      <a class="btn" href="/writing/">All writing</a>
+    </div>
+    <ul class="posts">
+      {posts.map((post) => (
+        <li class="post">
+          <p class="post-meta">{post.data.draft ? "Coming soon" : fmt(post.data.date)}</p>
+          <h3>{post.data.draft ? post.data.title : <a href={`/writing/${post.id}/`}>{post.data.title}</a>}</h3>
+          <p>{post.data.description}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="section contact-section" aria-labelledby="contact-title">
+    <div class="container contact">
+      <div class="contact-copy">
+        <p class="kicker">Contact</p>
+        <h2 id="contact-title">Let's build something together</h2>
+        <p class="contact-lead">Hiring for a senior AI, full-stack or backend role, or have a product that needs building end to end? Send a message. I reply within two working days.</p>
+        <ul class="channels">
+          <li>
+            <span class="ch-icon"><Icon name="mail" /></span>
+            <span class="ch-text"><span class="ch-label">Email</span><a href={`mailto:${site.email}`}>{site.email}</a></span>
+            <button class="copy" type="button" data-copy={site.email}><Icon name="copy" /><span>Copy</span></button>
+          </li>
+          <li>
+            <span class="ch-icon"><Icon name="linkedin" /></span>
+            <span class="ch-text"><span class="ch-label">LinkedIn</span><a href={site.links.linkedin} target="_blank" rel="me noopener">Connect on LinkedIn</a></span>
+          </li>
+          <li>
+            <span class="ch-icon"><Icon name="github" /></span>
+            <span class="ch-text"><span class="ch-label">GitHub</span><a href={site.links.github} target="_blank" rel="me noopener">{site.links.github.replace("https://", "")}</a></span>
+          </li>
+          <li>
+            <span class="ch-icon"><Icon name="pin" /></span>
+            <span class="ch-text"><span class="ch-label">Location</span><span>{site.location}</span></span>
+          </li>
+        </ul>
+      </div>
+
+      <form class="contact-form" data-endpoint={site.formEndpoint} data-email={site.email} novalidate>
+        <div class="row">
+          <label>Your name<input name="name" autocomplete="name" required /></label>
+          <label>Your email<input name="email" type="email" autocomplete="email" required /></label>
+        </div>
+        <label>What's it about?
+          <select name="topic">
+            <option>A role on my team</option>
+            <option>A product to build</option>
+            <option>Something else</option>
+          </select>
+        </label>
+        <label>Message<textarea name="message" rows="5" required placeholder="A few lines about the role or the project"></textarea></label>
+        <button class="btn btn-primary" type="submit"><Icon name="send" />Send message</button>
+        <p class="form-note" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+    btn.addEventListener("click", async () => {
+      const label = btn.querySelector("span");
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy ?? "");
+        if (label) label.textContent = "Copied";
+      } catch {
+        if (label) label.textContent = "Press Ctrl+C";
+      }
+      setTimeout(() => label && (label.textContent = "Copy"), 1800);
+    });
+  }
+
+  const form = document.querySelector<HTMLFormElement>(".contact-form");
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const note = form.querySelector<HTMLElement>(".form-note")!;
+    const data = new FormData(form);
+    const name = String(data.get("name") ?? "").trim();
+    const email = String(data.get("email") ?? "").trim();
+    const message = String(data.get("message") ?? "").trim();
+    if (!name || !email.includes("@") || !message) {
+      note.textContent = "Add your name, a valid email and a message, then send again.";
+      note.dataset.state = "error";
+      return;
+    }
+    const endpoint = form.dataset.endpoint;
+    if (!endpoint) {
+      // No form service configured: open the visitor's email app with the message filled in.
+      const subject = `${data.get("topic")}: from ${name}`;
+      const body = `${message}\n\n${name}\n${email}`;
+      window.location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      note.textContent = "Your email app should open with the message ready to send.";
+      note.dataset.state = "ok";
+      return;
+    }
+    note.textContent = "Sending…";
+    try {
+      const res = await fetch(endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } });
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset();
+      note.textContent = "Message sent. I'll reply within two working days.";
+      note.dataset.state = "ok";
+    } catch {
+      note.textContent = `The message didn't send. Email me directly at ${form.dataset.email}.`;
+      note.dataset.state = "error";
+    }
+  });
+</script>
+
+<style>
+  /* Hero */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 72px;
+    align-items: center;
+    padding-block: 88px 104px;
+  }
+  .hero > *,
+  .contact > *,
+  .exp-layout > * {
+    min-width: 0;
+  }
+  .hero-copy {
+    display: grid;
+    gap: 22px;
+    justify-items: start;
+  }
+  .status {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px 6px 12px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+  .status svg {
+    width: 16px;
+    height: 16px;
+  }
+  .sep {
+    width: 1px;
+    height: 14px;
+    background: var(--line-2);
+    margin-inline: 4px;
+  }
+  .live {
+    position: relative;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ok);
+  }
+  .live::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid var(--ok);
+    opacity: 0;
+    animation: ping 2.4s ease-out infinite;
+  }
+  @keyframes ping {
+    0% {
+      transform: scale(0.6);
+      opacity: 0.7;
+    }
+    100% {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
+  h1 {
+    font-size: clamp(3.2rem, 8vw, 6.4rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+    font-variation-settings: "wdth" 85;
+  }
+  .role {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 2.6vw, 2rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .role span {
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+  .intro {
+    color: var(--ink-2);
+    font-size: 1.08rem;
+    max-width: 56ch;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 6px;
+  }
+  .social {
+    display: flex;
+    gap: 10px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .social a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
+  }
+  .social a:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .hero-visual {
+    position: relative;
+    justify-self: end;
+    width: min(100%, 420px);
+  }
+  .portrait {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: 32px;
+    overflow: hidden;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+  .portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .monogram {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    background:
+      radial-gradient(circle at 30% 20%, var(--surface), transparent 60%),
+      repeating-linear-gradient(135deg, var(--surface-2) 0 14px, var(--bg) 14px 15px);
+  }
+  .monogram span {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 7rem;
+    letter-spacing: -0.06em;
+    color: var(--ink);
+    opacity: 0.85;
+  }
+  /* Work */
+  .work {
+    background: var(--surface);
+    border-block: 1px solid var(--line);
+  }
+  .work .section-intro {
+    max-width: 760px;
+  }
+  .project {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    background: var(--bg);
+    display: grid;
+    gap: 28px;
+  }
+  .project-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .project-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .pipeline {
+    margin: 0;
+    padding: 22px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .pipeline figcaption {
+    font-size: 0.9rem;
+    color: var(--ink-3);
+    margin-bottom: 14px;
+  }
+  .pipeline ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 0;
+  }
+  .pipeline li {
+    display: flex;
+    align-items: center;
+  }
+  .pipeline li::before {
+    content: "";
+    width: 20px;
+    height: 2px;
+    background: var(--line-2);
+  }
+  .pipeline li:first-child::before {
+    display: none;
+  }
+  .step {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    background: var(--bg);
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .core .step {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .highlights {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .highlights li {
+    background: var(--bg);
+    padding: 22px;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .highlights h3 {
+    font-size: 1.12rem;
+  }
+  .highlights p {
+    color: var(--ink-2);
+    font-size: 0.96rem;
+  }
+  .principles {
+    margin-top: 72px;
+  }
+  .principles-title {
+    font-size: 1.5rem;
+    margin-bottom: 24px;
+  }
+  .principles ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px;
+  }
+  .principles li {
+    border-top: 2px solid var(--ink);
+    padding-top: 16px;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .principles h4 {
+    font-size: 1.08rem;
+    letter-spacing: -0.01em;
+  }
+  .principles p {
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+
+  /* Experience */
+  .exp-layout {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: 64px;
+    align-items: start;
+  }
+  .sticky {
+    position: sticky;
+    top: 110px;
+    justify-items: start;
+  }
+
+  /* Stack */
+  .stack-section {
+    background: var(--surface);
+    border-block: 1px solid var(--line);
+  }
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  .stack-group {
+    padding: 26px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    background: var(--bg);
+    display: grid;
+    gap: 6px;
+    align-content: start;
+  }
+  .stack-group > p {
+    color: var(--ink-2);
+    font-size: 0.95rem;
+    margin-bottom: 14px;
+  }
+  .tiles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .tile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-weight: 500;
+    font-size: 0.94rem;
+    line-height: 1.2;
+  }
+  .tile :global(svg) {
+    flex-shrink: 0;
+  }
+
+  .domain-tags li {
+    font-size: 0.92rem;
+    padding: 8px 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* Writing */
+  .writing-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .writing-head .section-intro {
+    margin-bottom: 40px;
+  }
+  .writing-head .btn {
+    margin-bottom: 40px;
+  }
+  .posts {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+  .post {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    padding-top: 18px;
+    border-top: 1px solid var(--line-2);
+  }
+  .post h3 a {
+    text-decoration: none;
+  }
+  .post h3 a:hover {
+    color: var(--accent);
+  }
+  .post p:last-child {
+    color: var(--ink-2);
+    font-size: 0.96rem;
+  }
+  .post-meta {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* Contact */
+  .contact-section {
+    padding-top: 0;
+  }
+  .contact {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    padding: 56px;
+    border-radius: 32px;
+    background: var(--panel);
+    color: var(--panel-ink);
+  }
+  .contact .kicker {
+    color: color-mix(in srgb, var(--accent) 55%, var(--panel-ink));
+  }
+  .contact-copy {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+  }
+  .contact-lead {
+    color: color-mix(in srgb, var(--panel-ink) 72%, var(--panel));
+    font-size: 1.05rem;
+    max-width: 46ch;
+  }
+  .channels {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+  }
+  .channels li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .ch-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--panel-ink) 10%, var(--panel));
+    border: 1px solid color-mix(in srgb, var(--panel-ink) 18%, var(--panel));
+  }
+  .ch-text {
+    display: grid;
+    line-height: 1.3;
+    min-width: 0;
+  }
+  .ch-text a,
+  .ch-text > span:last-child {
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .ch-text a:hover {
+    text-decoration: underline;
+  }
+  .ch-label {
+    font-size: 0.82rem;
+    color: color-mix(in srgb, var(--panel-ink) 58%, var(--panel));
+  }
+  .copy {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--panel-ink) 25%, var(--panel));
+    background: none;
+    color: inherit;
+    font: 500 0.85rem var(--font-sans);
+    cursor: pointer;
+  }
+  .copy svg {
+    width: 15px;
+    height: 15px;
+  }
+  .contact-form {
+    display: grid;
+    gap: 16px;
+    padding: 28px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--ink);
+    align-content: start;
+  }
+  .contact-form .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .contact-form label {
+    display: grid;
+    gap: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .contact-form input,
+  .contact-form select,
+  .contact-form textarea {
+    font: 400 1rem var(--font-sans);
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    padding: 12px 14px;
+    width: 100%;
+  }
+  .contact-form textarea {
+    resize: vertical;
+  }
+  .contact-form input:focus,
+  .contact-form select:focus,
+  .contact-form textarea:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+    border-color: transparent;
+  }
+  .contact-form .btn {
+    justify-self: start;
+  }
+  .form-note {
+    font-size: 0.92rem;
+    min-height: 1.4em;
+  }
+  .form-note[data-state="error"] {
+    color: #d33b3b;
+  }
+  .form-note[data-state="ok"] {
+    color: var(--ok);
+  }
+
+  @media (max-width: 960px) {
+    .hero,
+    .exp-layout,
+    .contact {
+      grid-template-columns: 1fr;
+    }
+    .hero {
+      gap: 64px;
+      padding-top: 56px;
+    }
+    .hero-visual {
+      justify-self: center;
+      width: min(100% - 40px, 360px);
+    }
+    .sticky {
+      position: static;
+    }
+    .principles ul {
+      grid-template-columns: 1fr 1fr;
+    }
+    .posts {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 720px) {
+    .stack-grid,
+    .highlights,
+    .principles ul,
+    .contact-form .row {
+      grid-template-columns: 1fr;
+    }
+    .contact {
+      padding: 28px 20px;
+      border-radius: 24px;
+    }
+    .contact-form {
+      padding: 20px;
+    }
+    .project {
+      padding: 18px;
+    }
+    .channels li {
+      flex-wrap: wrap;
+    }
+    .status {
+      border-radius: 16px;
+    }
+    .sep {
+      display: none;
+    }
+  }
+</style>

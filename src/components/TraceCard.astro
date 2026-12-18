@@ -1,0 +1,156 @@
+---
+// Decorative "distributed trace" card for the hero. Values are illustrative.
+const spans = [
+  { name: "edge · worker", start: 0, dur: 100, depth: 0, tone: "accent" },
+  { name: "auth.verify", start: 4, dur: 10, depth: 1, tone: "info" },
+  { name: "cache.get profile", start: 16, dur: 6, depth: 1, tone: "ok" },
+  { name: "rules.evaluate", start: 24, dur: 22, depth: 1, tone: "accent" },
+  { name: "pg.select knockouts", start: 27, dur: 14, depth: 2, tone: "info" },
+  { name: "verdict.render", start: 50, dur: 40, depth: 1, tone: "ok" },
+];
+---
+
+<figure class="trace" aria-label="Illustration of a request trace through a backend system">
+  <div class="trace-head">
+    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <code>GET /api/check?posting=4821</code>
+    <span class="status">200 · 38 ms</span>
+  </div>
+  <ol class="spans">
+    {spans.map((s, i) => (
+      <li style={`--start:${s.start}%;--dur:${s.dur}%;--depth:${s.depth};--i:${i}`} class={`tone-${s.tone}`}>
+        <span class="span-name">{s.name}</span>
+        <span class="span-track"><span class="span-bar"></span></span>
+      </li>
+    ))}
+  </ol>
+  <figcaption>
+    <span class="cap-dot" aria-hidden="true"></span>
+    p99 within SLO · 0 errors · idempotent retries on
+  </figcaption>
+</figure>
+
+<style>
+  .trace {
+    margin: 0;
+    background: linear-gradient(180deg, #141b2c, #0f1422);
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(245, 181, 68, 0.05);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+  .trace-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 14px;
+  }
+  .trace-head code {
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dots {
+    display: flex;
+    gap: 6px;
+  }
+  .dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+  .status {
+    margin-left: auto;
+    color: var(--ok);
+    white-space: nowrap;
+  }
+  .spans {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .spans li {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+  .span-name {
+    color: var(--text-dim);
+    padding-left: calc(var(--depth) * 12px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .span-track {
+    position: relative;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 4px;
+  }
+  .span-bar {
+    position: absolute;
+    left: var(--start);
+    width: var(--dur);
+    top: 0;
+    bottom: 0;
+    border-radius: 4px;
+    transform-origin: left;
+    animation: grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(0.25s + var(--i) * 0.14s);
+  }
+  .tone-accent .span-bar {
+    background: var(--accent);
+  }
+  .tone-info .span-bar {
+    background: var(--info);
+  }
+  .tone-ok .span-bar {
+    background: var(--ok);
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+      opacity: 0.3;
+    }
+    to {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+  }
+  figcaption {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    color: var(--text-faint);
+  }
+  .cap-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 0 4px rgba(111, 220, 155, 0.15);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    50% {
+      box-shadow: 0 0 0 7px rgba(111, 220, 155, 0.04);
+    }
+  }
+  @media (max-width: 480px) {
+    .spans li {
+      grid-template-columns: 118px 1fr;
+    }
+  }
+</style>
