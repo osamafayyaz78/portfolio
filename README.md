@@ -1,6 +1,6 @@
 # osamafayyaz.dev
 
-Personal portfolio of Osama Fayyaz, Senior Backend Engineer. A static [Astro](https://astro.build) site hosted on Cloudflare's free plan.
+Personal portfolio of Osama Fayyaz, Senior AI & Full-Stack Engineer, live at [osamafayyaz.dev](https://osamafayyaz.dev). A static [Astro](https://astro.build) site on Cloudflare Workers (free plan), with a small Worker endpoint for the contact form.
 
 ## Run it locally
 
