@@ -235,19 +235,24 @@ const [qualifly] = projects;
   type TurnstileApi = {
     render: (el: HTMLElement, opts: Record<string, unknown>) => string;
     reset: (id?: string) => void;
+    remove: (id?: string) => void;
   };
   const w = window as unknown as { turnstile?: TurnstileApi; onTurnstileLoad?: () => void };
 
+  // Draws a fresh spam check. Called on first load and again after each sent message.
+  const renderCheck = () => {
+    if (!box || !w.turnstile || widgetId) return;
+    widgetId = w.turnstile.render(box, {
+      sitekey: box.dataset.sitekey,
+      action: "contact",
+      theme: document.documentElement.dataset.theme === "dark" ? "dark" : "light",
+      size: "flexible",
+    });
+  };
+
   // Load the spam check only when the contact form is near the screen.
   if (form && box) {
-    w.onTurnstileLoad = () => {
-      widgetId = w.turnstile?.render(box, {
-        sitekey: box.dataset.sitekey,
-        action: "contact",
-        theme: document.documentElement.dataset.theme === "dark" ? "dark" : "light",
-        size: "flexible",
-      });
-    };
+    w.onTurnstileLoad = renderCheck;
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
@@ -258,6 +263,21 @@ const [qualifly] = projects;
     }, { rootMargin: "400px" });
     io.observe(form);
   }
+
+  let noteTimer: number | undefined;
+  const clearNote = () => {
+    const note = form?.querySelector<HTMLElement>(".form-note");
+    if (!note || !note.textContent) return;
+    note.textContent = "";
+    delete note.dataset.state;
+    window.clearTimeout(noteTimer);
+  };
+
+  // Starting a new message clears the last status and brings back the spam check.
+  form?.addEventListener("input", () => {
+    clearNote();
+    renderCheck();
+  });
 
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -287,13 +307,19 @@ const [qualifly] = projects;
       if (!res.ok || !out.ok) throw new Error(out.error ?? "");
       form.reset();
       show("Message sent. I'll reply within two working days.", "ok");
+      noteTimer = window.setTimeout(clearNote, 6000);
+      // The spam check is single-use: remove it now; a fresh one appears when the next message starts.
+      if (widgetId) w.turnstile?.remove(widgetId);
+      widgetId = undefined;
+      return;
     } catch (err) {
       const msg = err instanceof Error && err.message ? err.message : `The message didn't send. Email me directly at ${form.dataset.email}.`;
       show(msg, "error");
     } finally {
       button.disabled = false;
-      w.turnstile?.reset(widgetId);
     }
+    // After a failed send, the old token is spent; ask for a new one.
+    if (widgetId) w.turnstile?.reset(widgetId);
   });
 </script>
 
