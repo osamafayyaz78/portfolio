@@ -219,6 +219,17 @@ p {
     font-size: 16px;
   }
   .section {
-    padding-block: 80px;
+    padding-block: 64px;
+  }
+  .section-intro {
+    margin-bottom: 32px;
+  }
+  .btn {
+    min-height: 44px;
+  }
+}
+@media (max-width: 400px) {
+  .container {
+    width: calc(100% - 32px);
   }
 }

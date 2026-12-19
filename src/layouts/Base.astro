@@ -19,6 +19,7 @@ const nav = [
   { href: "/#stack", label: "Stack" },
   { href: "/writing/", label: "Writing" },
   { href: "/notes/", label: "Interview Notes" },
+  { href: "/#contact", label: "Contact", mobileOnly: true },
 ];
 const connect = [
   { href: `mailto:${site.email}`, label: "Email", icon: "mail" as const },
@@ -70,10 +71,10 @@ const year = new Date().getFullYear();
           <span class="logo-mark">{site.initials}</span>
           <span class="logo-name">{site.name}</span>
         </a>
-        <nav aria-label="Main">
+        <nav aria-label="Main" id="site-nav" data-nav>
           <ul class="nav-links">
             {nav.map((item) => (
-              <li><a href={item.href} aria-current={!item.href.includes("#") && path.startsWith(item.href) ? "page" : undefined}>{item.label}</a></li>
+              <li class:list={[item.mobileOnly && "mobile-only"]}><a href={item.href} aria-current={!item.href.includes("#") && path.startsWith(item.href) ? "page" : undefined}>{item.label}</a></li>
             ))}
           </ul>
         </nav>
@@ -81,7 +82,11 @@ const year = new Date().getFullYear();
           <span class="icon-moon"><Icon name="moon" /></span>
           <span class="icon-sun"><Icon name="sun" /></span>
         </button>
-        <a class="btn btn-primary btn-sm" href={site.resume} download><Icon name="download" />Resume</a>
+        <a class="btn btn-primary btn-sm resume-btn" href={site.resume} download aria-label="Download resume"><Icon name="download" /><span>Resume</span></a>
+        <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu" data-menu-toggle>
+          <span class="icon-menu"><Icon name="menu" /></span>
+          <span class="icon-close"><Icon name="close" /></span>
+        </button>
       </div>
     </header>
 
@@ -134,6 +139,27 @@ const year = new Date().getFullYear();
     </footer>
 
     <script>
+      // Mobile menu: one button opens the nav as a panel under the top bar.
+      const menuBtn = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+      const navEl = document.querySelector<HTMLElement>("[data-nav]");
+      const setMenu = (open: boolean) => {
+        menuBtn?.setAttribute("aria-expanded", String(open));
+        menuBtn?.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+        navEl?.classList.toggle("open", open);
+        document.documentElement.classList.toggle("menu-open", open);
+      };
+      menuBtn?.addEventListener("click", () => setMenu(menuBtn.getAttribute("aria-expanded") !== "true"));
+      navEl?.addEventListener("click", (e) => {
+        if ((e.target as HTMLElement).closest("a")) setMenu(false);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && navEl?.classList.contains("open")) {
+          setMenu(false);
+          menuBtn?.focus();
+        }
+      });
+      window.matchMedia("(min-width: 761px)").addEventListener("change", (m) => m.matches && setMenu(false));
+
       const btn = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
       const root = document.documentElement;
       const sync = () => {
@@ -156,6 +182,7 @@ const year = new Date().getFullYear();
 <style>
   .topbar {
     position: sticky;
+    isolation: isolate;
     top: 0;
     z-index: 50;
     backdrop-filter: saturate(1.4) blur(14px);
@@ -344,6 +371,31 @@ const year = new Date().getFullYear();
     height: 16px;
   }
 
+  .menu-toggle {
+    display: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .menu-toggle span {
+    display: grid;
+  }
+  .icon-close,
+  .menu-toggle[aria-expanded="true"] .icon-menu {
+    display: none !important;
+  }
+  .menu-toggle[aria-expanded="true"] .icon-close {
+    display: grid !important;
+  }
+  .mobile-only {
+    display: none;
+  }
+
   @media (max-width: 960px) {
     .logo-name {
       display: none;
@@ -354,26 +406,89 @@ const year = new Date().getFullYear();
     }
     .footer-top {
       grid-template-columns: 1fr;
+      gap: 40px;
     }
   }
-  @media (max-width: 680px) {
+
+  /* Phones and small tablets: nav collapses behind a menu button */
+  @media (max-width: 760px) {
     .topbar-inner {
-      height: auto;
-      flex-wrap: wrap;
-      padding-block: 10px;
-      gap: 10px;
+      height: 64px;
+      gap: 8px;
+    }
+    .logo-name {
+      display: inline;
+    }
+    .menu-toggle {
+      display: grid;
+    }
+    .theme-toggle {
+      width: 44px;
+      height: 44px;
+    }
+    .resume-btn {
+      min-height: 44px;
     }
     nav {
-      order: 3;
-      width: 100%;
-      overflow-x: auto;
-      scrollbar-width: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      padding: 8px 24px 16px;
+      display: none;
+    }
+    nav.open {
+      display: block;
     }
     .nav-links {
-      white-space: nowrap;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mobile-only {
+      display: block;
+    }
+    .nav-links a {
+      display: flex;
+      align-items: center;
+      min-height: 48px;
+      padding: 0 12px;
+      font-size: 1.05rem;
+      border-radius: 12px;
     }
     .footer-cols {
       grid-template-columns: 1fr 1fr;
+      row-gap: 32px;
     }
+    .footer-cols a {
+      min-height: 40px;
+    }
+    .footer-cols ul {
+      gap: 2px;
+    }
+    .to-top {
+      min-height: 40px;
+    }
+  }
+  @media (max-width: 420px) {
+    .logo-name {
+      display: none;
+    }
+    .resume-btn {
+      width: 44px;
+      padding: 0;
+    }
+    .resume-btn span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+  }
+  :global(html.menu-open) {
+    overflow: hidden;
   }
 </style>

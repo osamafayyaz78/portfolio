@@ -15,7 +15,7 @@ const [qualifly] = projects;
   <!-- HERO -->
   <section class="hero container" aria-labelledby="hero-name">
     <div class="hero-copy">
-      <p class="status"><span class="live" aria-hidden="true"></span>{site.availability}<span class="sep" aria-hidden="true"></span><Icon name="pin" />{site.location}</p>
+      <p class="status"><span class="live" aria-hidden="true"></span>{site.availability}<span class="sep" aria-hidden="true"></span><span class="loc"><Icon name="pin" />{site.location}</span></p>
       <h1 id="hero-name">{site.name}</h1>
       <p class="role">{site.role}<br /><span>{site.roleLine}.</span></p>
       <p class="intro">{site.intro}</p>
@@ -172,7 +172,7 @@ const [qualifly] = projects;
         <ul class="channels">
           <li>
             <span class="ch-icon"><Icon name="mail" /></span>
-            <span class="ch-text"><span class="ch-label">Email</span><a href={`mailto:${site.email}`}>{site.email}</a></span>
+            <span class="ch-text"><span class="ch-label">Email</span><a href={`mailto:${site.email}`}>{site.email.split("@")[0]}@<wbr />{site.email.split("@")[1]}</a></span>
             <button class="copy" type="button" data-copy={site.email}><Icon name="copy" /><span>Copy</span></button>
           </li>
           <li>
@@ -354,6 +354,12 @@ const [qualifly] = projects;
     font-size: 0.9rem;
     font-weight: 500;
     color: var(--ink-2);
+  }
+  .loc {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
   }
   .status svg {
     width: 16px;
@@ -791,7 +797,7 @@ const [qualifly] = projects;
   .ch-text > span:last-child {
     font-weight: 600;
     text-decoration: none;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .ch-text a:hover {
     text-decoration: underline;
@@ -889,6 +895,34 @@ const [qualifly] = projects;
     color: var(--ok);
   }
 
+  /* ---------- Responsive ---------- */
+
+  /* Grids size themselves to the space they get, so mid-size screens get sensible columns. */
+  /* 4 across on desktop, 2x2 on tablets, stacked on phones */
+  .principles ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  @media (max-width: 1023px) {
+    .principles ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 560px) {
+    .principles ul {
+      grid-template-columns: 1fr;
+    }
+  }
+  .highlights {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  }
+  .posts {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  }
+  .stack-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  }
+
+  /* Tablets and below: single-column hero with the photo first */
   @media (max-width: 960px) {
     .hero,
     .exp-layout,
@@ -896,48 +930,161 @@ const [qualifly] = projects;
       grid-template-columns: 1fr;
     }
     .hero {
-      gap: 64px;
-      padding-top: 56px;
+      gap: 28px;
+      padding-block: 40px 72px;
     }
     .hero-visual {
-      justify-self: center;
-      width: min(100% - 40px, 360px);
+      order: -1;
+      justify-self: start;
+      width: clamp(132px, 30vw, 200px);
+    }
+    .portrait {
+      aspect-ratio: 1 / 1;
+      border-radius: 28px;
+    }
+    .portrait img {
+      object-position: 50% 12%;
+    }
+    .monogram span {
+      font-size: 3.5rem;
+    }
+    .exp-layout {
+      gap: 32px;
     }
     .sticky {
       position: static;
     }
-    .principles ul {
-      grid-template-columns: 1fr 1fr;
+    .contact {
+      gap: 40px;
+      padding: 40px;
     }
-    .posts {
-      grid-template-columns: 1fr;
+    /* The verdict pipeline reads top to bottom on narrow screens */
+    .pipeline ol {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .pipeline li {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .pipeline li::before {
+      width: 2px;
+      height: 12px;
+      margin-left: 22px;
     }
   }
+
+  /* Phones */
   @media (max-width: 720px) {
-    .stack-grid,
-    .highlights,
-    .principles ul,
-    .contact-form .row {
-      grid-template-columns: 1fr;
+    .hero-copy {
+      gap: 18px;
     }
-    .contact {
-      padding: 28px 20px;
-      border-radius: 24px;
-    }
-    .contact-form {
-      padding: 20px;
-    }
-    .project {
-      padding: 18px;
-    }
-    .channels li {
-      flex-wrap: wrap;
+    .actions .btn {
+      flex: 1 1 auto;
     }
     .status {
       border-radius: 16px;
     }
     .sep {
       display: none;
+    }
+
+    .project {
+      padding: 18px;
+      gap: 22px;
+    }
+    .project-links .btn {
+      min-height: 42px;
+      padding: 0 16px;
+      font-size: 0.9rem;
+    }
+    .pipeline {
+      padding: 18px;
+    }
+    .highlights li {
+      padding: 18px;
+    }
+    .principles {
+      margin-top: 56px;
+    }
+    .principles ul {
+      gap: 22px;
+    }
+
+    .stack-group {
+      padding: 18px;
+    }
+    .tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .tile {
+      gap: 9px;
+      padding: 10px;
+      font-size: 0.88rem;
+      min-width: 0;
+    }
+    .tile span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .writing-head .section-intro,
+    .writing-head .btn {
+      margin-bottom: 24px;
+    }
+    .posts {
+      gap: 24px;
+    }
+
+    .contact {
+      padding: 28px 20px;
+      border-radius: 24px;
+      gap: 32px;
+    }
+    .contact-form {
+      padding: 20px;
+    }
+    .contact-form .row {
+      grid-template-columns: 1fr;
+    }
+    .contact-form .btn {
+      justify-self: stretch;
+    }
+    .channels li {
+      flex-wrap: nowrap;
+    }
+    .ch-text {
+      flex: 1;
+    }
+    .ch-text a {
+      padding-block: 6px;
+    }
+    .copy {
+      min-height: 40px;
+      flex-shrink: 0;
+    }
+  }
+
+  /* Small phones */
+  @media (max-width: 380px) {
+    .copy span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+    .copy {
+      width: 40px;
+      padding: 0;
+      justify-content: center;
+    }
+  }
+  @media (max-width: 340px) {
+    .tile {
+      flex-direction: column;
+      align-items: flex-start;
     }
   }
 </style>

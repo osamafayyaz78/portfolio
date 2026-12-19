@@ -198,8 +198,28 @@ const hash = (s: string) => {
   }
   @media (max-width: 600px) {
     .commit {
-      grid-template-columns: 48px 1fr;
-      gap: 12px;
+      grid-template-columns: 30px 1fr;
+      gap: 10px;
+    }
+    .lane-side .node,
+    .rail-side,
+    .curve {
+      display: none;
+    }
+    h3 {
+      font-size: 1.18rem;
+    }
+    .body {
+      padding-bottom: 36px;
+    }
+    .diff {
+      font-size: 0.9rem;
+    }
+    .diff li {
+      padding: 5px 12px 5px 30px;
+    }
+    .diff li::before {
+      left: 12px;
     }
   }
 </style>
